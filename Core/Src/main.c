@@ -96,18 +96,18 @@ const osThreadAttr_t defaultTask_attributes = {
 	SemaphoreHandle_t mesdataMutexHandle = NULL; // Mutex to prevent measured data changing while printing
 
 	// Stack buffers for static tasks
-	StaticTask_t dataProcessBuffer;
-	StaticTask_t dataUpdateBuffer;
-	StaticTask_t reportPrintBuffer;
-	StaticTask_t motorControlBuffer;
-	StaticTask_t motorReturnBuffer;
+	StackType_t  dataProcessBuffer[DATA_PROCESS_SIZE];
+	StackType_t  dataUpdateBuffer[DATA_UPDATE_SIZE];
+	StackType_t  reportPrintBuffer[REPORT_PRINT_SIZE];
+	StackType_t  motorControlBuffer[MOTOR_CONTROL_SIZE];
+	StackType_t  motorReturnBuffer[MOTOR_RETURN_SIZE];
 
 	// Task handles for static tasks
-	TaskHandle_t dataProcessTaskHandle = NULL;
-	TaskHandle_t dataUpdateTaskHandle = NULL;
-	TaskHandle_t reportPrintTaskHandle = NULL;
-	TaskHandle_t motorControlTaskHandle = NULL;
-	TaskHandle_t motorReturnTaskHandle = NULL;
+	StaticTask_t  dataProcessTaskHandle = NULL;
+	StaticTask_t  dataUpdateTaskHandle = NULL;
+	StaticTask_t  reportPrintTaskHandle = NULL;
+	StaticTask_t  motorControlTaskHandle = NULL;
+	StaticTask_t  motorReturnTaskHandle = NULL;
 
 
 /* USER CODE END PV */

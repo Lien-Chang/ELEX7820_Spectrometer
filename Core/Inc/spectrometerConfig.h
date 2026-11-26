@@ -11,11 +11,11 @@
 #define MOTOR_STEP_SIZE 5 // Motor step count between each bin
 
 // Task sizes by bytes
-#define DATA_PROCESS_SIZE 1024 // 1KB
-#define DATA_UPDATE_SIZE 1024 // 1KB
-#define REPORT_PRINT_SIZE 2048 // 2KB
-#define MOTOR_CONTROL_SIZE 512 // 0.5KB
-#define MOTOR_RETURN_SIZE 512 // 0.5KB
+#define DATA_PROCESS_SIZE 256 // 1KB
+#define DATA_UPDATE_SIZE 256 // 1KB
+#define REPORT_PRINT_SIZE 512 // 2KB
+#define MOTOR_CONTROL_SIZE 128 // 0.5KB
+#define MOTOR_RETURN_SIZE 128 // 0.5KB
 
 // Task priority settings, all are offsets above taskIdle
 #define DATA_PROCESS_PRIO 1 //

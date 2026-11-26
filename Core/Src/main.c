@@ -103,11 +103,11 @@ const osThreadAttr_t defaultTask_attributes = {
 	StackType_t  motorReturnBuffer[MOTOR_RETURN_SIZE];
 
 	// Task handles for static tasks
-	StaticTask_t  dataProcessTaskHandle = NULL;
-	StaticTask_t  dataUpdateTaskHandle = NULL;
-	StaticTask_t  reportPrintTaskHandle = NULL;
-	StaticTask_t  motorControlTaskHandle = NULL;
-	StaticTask_t  motorReturnTaskHandle = NULL;
+	StaticTask_t  dataProcessTaskHandle;
+	StaticTask_t  dataUpdateTaskHandle;
+	StaticTask_t  reportPrintTaskHandle;
+	StaticTask_t  motorControlTaskHandle;
+	StaticTask_t  motorReturnTaskHandle;
 
 
 /* USER CODE END PV */

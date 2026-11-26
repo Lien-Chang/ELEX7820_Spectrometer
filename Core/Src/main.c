@@ -184,7 +184,7 @@ int main(void)
 
   //Initialize
   setvbuf(stdout, NULL, _IONBF, 0); /* no buffering: print immediately */
-  motorInit(void); // Setup the motor
+  motorInit(); // Setup the motor
 
   // Establish RTOS System
 

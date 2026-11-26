@@ -571,6 +571,16 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) /* runs inside the ISR */
+{
+ if (GPIO_Pin == B1_Pin) {
+ BaseType_t woken = pdFALSE;
+ // User button ISR
+ portYIELD_FROM_ISR(woken);
+ }
+}
+
+
 /* USER CODE END 4 */
 
 /* USER CODE BEGIN Header_StartDefaultTask */

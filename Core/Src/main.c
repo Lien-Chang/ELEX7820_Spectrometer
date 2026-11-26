@@ -85,9 +85,9 @@ const osThreadAttr_t defaultTask_attributes = {
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* USER CODE BEGIN PV */
-	uint32_t reference_bin[BIN_COUNT];
-	uint32_t measure_bin[BIN_COUNT];
-	uint32_t state = 0;
+	static uint32_t reference_bin[BIN_COUNT];
+	static uint32_t measure_bin[BIN_COUNT];
+	static volatile uint32_t state = 0;
 	QueueHandle_t rawDataQueueHandle = NULL; // Queue for raw data to process task
 	QueueHandle_t processedDataQueueHandle = NULL; // Queue for processed data to printing task
 	SemaphoreHandle_t motorSemHandle = NULL; // Signal flag to control motor stepping
@@ -609,6 +609,11 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+/* retarget printf to USART3 (the ST-Link virtual COM port) */
+int __io_putchar(int ch) {
+ HAL_UART_Transmit(&huart3, (uint8_t *)&ch, 1, HAL_MAX_DELAY);
+ return ch;
+}
 
 // Initialize motor configuration pins
 void motorInit(void) {

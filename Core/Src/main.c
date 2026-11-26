@@ -91,6 +91,7 @@ const osThreadAttr_t defaultTask_attributes = {
 	QueueHandle_t rawDataQueueHandle = NULL; // Queue for raw data to process task
 	QueueHandle_t processedDataQueueHandle = NULL; // Queue for processed data to printing task
 	SemaphoreHandle_t motorSemHandle = NULL; // Signal flag to control motor stepping
+	SemaphoreHandle_t motorReturnSemHandle = NULL; // Signal flag to return the motor position
 	SemaphoreHandle_t refdataMutexHandle = NULL; // Mutex to prevent reference data changing while printing
 	SemaphoreHandle_t mesdataMutexHandle = NULL; // Mutex to prevent measured data changing while printing
 /* USER CODE END PV */
@@ -130,6 +131,10 @@ void reportPrint(void *argument);
 // Has highest prio of all tasks
 //
 void motorControl(void *argument);
+//
+// Used to return the motor to the original position after each measurement
+//
+void motorReturn(void *argument);
 
 /* USER CODE END PFP */
 
@@ -176,7 +181,14 @@ int main(void)
   MX_USART3_UART_Init();
   MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
+
+  //Initialize
   setvbuf(stdout, NULL, _IONBF, 0); /* no buffering: print immediately */
+  motorInit(void); // Setup the motor
+
+  // Establish RTOS System
+
+
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -608,6 +620,10 @@ void reportPrint(void *argument) {
 void motorControl(void *argument) {
 	(void)argument;
 
+}
+
+void motorReturn(void *argument) {
+	(void)argument;
 }
 
 

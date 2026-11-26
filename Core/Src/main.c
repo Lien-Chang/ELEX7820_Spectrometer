@@ -107,6 +107,7 @@ static void MX_USB_OTG_FS_PCD_Init(void);
 void StartDefaultTask(void *argument);
 
 /* USER CODE BEGIN PFP */
+// Initialize motor configuration pins
 void motorInit(void);
 //
 // Takes data from queue, check the batch and process it through MA filter,
@@ -571,6 +572,46 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
+// Initialize motor configuration pins
+void motorInit(void) {
+
+}
+//
+// Takes data from queue, check the batch and process it through MA filter,
+// Outputs data to an update queue
+//
+void dataProcess(void *argument) {
+	(void)argument;
+
+}
+//
+// Checks the state of the machine, takes data from a queue and updates it accordingly
+// Increments state by 1 after TICKS_PER_BIN ticks, until it leaves CALIBRATION state
+// At states >= MEASURE, it will update the data and increment state every TICKS_PER_BIN ticks
+//
+void dataUpdate(void *argument) {
+	(void)argument;
+
+}
+//
+// Prints the result through UART at state = MEASURE - 1 and state = PRT, then moves state to FIN
+// Lowest priority of all tasks
+//
+void reportPrint(void *argument) {
+	(void)argument;
+
+}
+//
+// Waits for motorMutex, and steps the motor by 1 when mutex arrives under CALIBRAION and MEASURE states.
+// Has highest prio of all tasks
+//
+void motorControl(void *argument) {
+	(void)argument;
+
+}
+
+
+// GPIO External Input Interrupt ISR
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) /* runs inside the ISR */
 {
  if (GPIO_Pin == B1_Pin) {
@@ -579,6 +620,9 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) /* runs inside the ISR */
  portYIELD_FROM_ISR(woken);
  }
 }
+
+
+
 
 
 /* USER CODE END 4 */
@@ -641,13 +685,16 @@ void MPU_Config(void)
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   /* USER CODE BEGIN Callback 0 */
+	  // Timer 3 ISR
+	  /*Runs at 100Hz, Reads from ADC and sends the data into raw data queue.
+		If the queue is full, the current data is dropped.
+		Each sample is recorded as the valuve from ADC, current tick count, and the state into batch.
+	  */
 	  if (htim->Instance == TIM3)
 	  {
-		  /*Runs at 100Hz, Reads from ADC and sends the data into raw data queue.
-			If the queue is full, the current data is dropped.
-			Each sample is recorded as the valuve from ADC, current tick count, and the state into batch.
-		   */
+		  BaseType_t woken = pdFALSE;
 
+		  portYIELD_FROM_ISR(woken);
 	  }
 
 

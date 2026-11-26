@@ -23,7 +23,11 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <stdio.h>
+#include "queue.h"
+#include "semphr.h"
+#include "spectrometerConfig.h"
+#include "sample.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -33,7 +37,9 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+/* One log line: [tick] your message. 1 tick = 1 ms if TICK_RATE_HZ = 1000 */
+#define LOG(fmt, ...) \
+ printf("[%lu] " fmt "\r\n", (unsigned long)xTaskGetTickCount(), ##__VA_ARGS__)
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -79,7 +85,14 @@ const osThreadAttr_t defaultTask_attributes = {
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* USER CODE BEGIN PV */
-
+	uint32_t reference_bin[BIN_COUNT];
+	uint32_t measure_bin[BIN_COUNT];
+	uint32_t state = 0;
+	QueueHandle_t rawDataQueueHandle = NULL; // Queue for raw data to process task
+	QueueHandle_t processedDataQueueHandle = NULL; // Queue for processed data to printing task
+	SemaphoreHandle_t motorSemHandle = NULL; // Signal flag to control motor stepping
+	SemaphoreHandle_t refdataMutexHandle = NULL; // Mutex to prevent reference data changing while printing
+	SemaphoreHandle_t mesdataMutexHandle = NULL; // Mutex to prevent measured data changing while printing
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -94,6 +107,28 @@ static void MX_USB_OTG_FS_PCD_Init(void);
 void StartDefaultTask(void *argument);
 
 /* USER CODE BEGIN PFP */
+void motorInit(void);
+//
+// Takes data from queue, check the batch and process it through MA filter,
+// Outputs data to an update queue
+//
+void dataProcess(void *argument);
+//
+// Checks the state of the machine, takes data from a queue and updates it accordingly
+// Increments state by 1 after TICKS_PER_BIN ticks, until it leaves CALIBRATION state
+// At states >= MEASURE, it will update the data and increment state every TICKS_PER_BIN ticks
+//
+void dataUpdate(void *argument);
+//
+// Prints the result through UART at state = MEASURE - 1 and state = PRT, then moves state to FIN
+// Lowest priority of all tasks
+//
+void reportPrint(void *argument);
+//
+// Waits for motorMutex, and steps the motor by 1 when mutex arrives under CALIBRAION and MEASURE states.
+// Has highest prio of all tasks
+//
+void motorControl(void *argument);
 
 /* USER CODE END PFP */
 
@@ -140,7 +175,7 @@ int main(void)
   MX_USART3_UART_Init();
   MX_USB_OTG_FS_PCD_Init();
   /* USER CODE BEGIN 2 */
-
+  setvbuf(stdout, NULL, _IONBF, 0); /* no buffering: print immediately */
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -596,6 +631,15 @@ void MPU_Config(void)
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   /* USER CODE BEGIN Callback 0 */
+	  if (htim->Instance == TIM3)
+	  {
+		  /*Runs at 100Hz, Reads from ADC and sends the data into raw data queue.
+			If the queue is full, the current data is dropped.
+			Each sample is recorded as the valuve from ADC, current tick count, and the state into batch.
+		   */
+
+	  }
+
 
   /* USER CODE END Callback 0 */
   if (htim->Instance == TIM6)

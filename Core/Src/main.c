@@ -94,6 +94,22 @@ const osThreadAttr_t defaultTask_attributes = {
 	SemaphoreHandle_t motorReturnSemHandle = NULL; // Signal flag to return the motor position
 	SemaphoreHandle_t refdataMutexHandle = NULL; // Mutex to prevent reference data changing while printing
 	SemaphoreHandle_t mesdataMutexHandle = NULL; // Mutex to prevent measured data changing while printing
+
+	// Stack buffers for static tasks
+	StaticTask_t dataProcessBuffer;
+	StaticTask_t dataUpdateBuffer;
+	StaticTask_t reportPrintBuffer;
+	StaticTask_t motorControlBuffer;
+	StaticTask_t motorReturnBuffer;
+
+	// Task handles for static tasks
+	TaskHandle_t dataProcessTaskHandle = NULL;
+	TaskHandle_t dataUpdateTaskHandle = NULL;
+	TaskHandle_t reportPrintTaskHandle = NULL;
+	TaskHandle_t motorControlTaskHandle = NULL;
+	TaskHandle_t motorReturnTaskHandle = NULL;
+
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -187,6 +203,16 @@ int main(void)
   motorInit(); // Setup the motor
 
   // Establish RTOS System
+  xTaskCreateStatic(dataProcess, "Data Process", DATA_PROCESS_SIZE, NULL,
+  			tskIDLE_PRIORITY + DATA_PROCESS_PRIO, dataProcessBuffer,  &dataProcessTaskHandle);
+  xTaskCreateStatic(dataUpdate, "Data Update", DATA_UPDATE_SIZE, NULL,
+  			tskIDLE_PRIORITY + DATA_UPDATE_PRIO, dataUpdateBuffer,  &dataUpdateTaskHandle);
+  xTaskCreateStatic(reportPrint, "Report Print", REPORT_PRINT_SIZE, NULL,
+  			tskIDLE_PRIORITY + REPORT_PRINT_PRIO, reportPrintBuffer,  &reportPrintTaskHandle);
+  xTaskCreateStatic(motorControl, "Motor Control", MOTOR_CONTROL_SIZE, NULL,
+  			tskIDLE_PRIORITY + MOTOR_CONTROL_PRIO, motorControlBuffer,  &motorControlTaskHandle);
+  xTaskCreateStatic(motorReturn, "Motor Return", MOTOR_RETURN_SIZE, NULL,
+  			tskIDLE_PRIORITY + MOTOR_RETURN_PRIO, motorReturnBuffer,  &motorReturnTaskHandle);
 
 
   /* USER CODE END 2 */

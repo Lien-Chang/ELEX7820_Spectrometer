@@ -235,8 +235,8 @@ int main(void)
   //			tskIDLE_PRIORITY + DATA_UPDATE_PRIO, dataUpdateBuffer,  &dataUpdateTaskTCB);
   xTaskCreateStatic(reportPrint, "Report Print", REPORT_PRINT_SIZE, NULL,
   			tskIDLE_PRIORITY + REPORT_PRINT_PRIO, reportPrintBuffer,  &reportPrintTaskTCB);
-  //xTaskCreateStatic(motorControl, "Motor Control", MOTOR_CONTROL_SIZE, NULL,
-  //			tskIDLE_PRIORITY + MOTOR_CONTROL_PRIO, motorControlBuffer,  &motorControlTaskTCB);
+  xTaskCreateStatic(motorControl, "Motor Control", MOTOR_CONTROL_SIZE, NULL,
+  			tskIDLE_PRIORITY + MOTOR_CONTROL_PRIO, motorControlBuffer,  &motorControlTaskTCB);
   //xTaskCreateStatic(motorReturn, "Motor Return", MOTOR_RETURN_SIZE, NULL,
   //		tskIDLE_PRIORITY + MOTOR_RETURN_PRIO, motorReturnBuffer,  &motorReturnTaskTCB);
 
@@ -686,7 +686,14 @@ void reportPrint(void *argument) {
 void motorControl(void *argument) {
 	(void)argument;
 	for (;;) {
+		TickType_t lastTick = xTaskGetTickCount();
+		 if ((xSemaphoreTake(motorSem, portMAX_DELAY)) != pdFALSE) {
+			 HAL_GPIO_TogglePin(STEPPER_STEP_GPIO_Port,STEPPER_STEP_Pin);
+			 vTaskDelay(pdMS_TO_TICKS(MOTOR_STEP_WIDTH));
+			 HAL_GPIO_TogglePin(STEPPER_STEP_GPIO_Port,STEPPER_STEP_Pin);
+		 }
 
+		vTaskDelayUntil(&lastTick, pdMS_TO_TICKS(MIN_PRINT_DELAY));
 	}
 }
 
@@ -708,6 +715,10 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) /* runs inside the ISR */
  if (GPIO_Pin == B1_Pin) {
  BaseType_t woken = pdFALSE;
  // User button ISR
+ 	 if (state == WAIT) {state = MEASURE;}
+ 	 // Put extra things here for unit testing
+ 	 xSemaphoreGiveFromISR(motorSem, &woken); // Move the motor by 1 step
+ 	 //
  portYIELD_FROM_ISR(woken);
  }
 }
@@ -784,7 +795,18 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 	  if (htim->Instance == TIM3)
 	  {
 		  BaseType_t woken = pdFALSE;
-
+		  // Collect data from ADC1_3, and send into queue
+		  if (HAL_ADC_Start(&hadc1) == HAL_OK) {
+			  if (HAL_ADC_PollForConversion(&hadc1, 100) == HAL_OK) {
+				  sample s = {xTaskGetTickCount(), HAL_ADC_GetValue(&hadc1), state};
+				  if (xQueueSendFromISR(rawDataQueueHandle, &s, &woken) != pdPASS) {
+					  	// If data is sent
+				  } else {
+					  // If data is dropped
+				  }
+			  }
+		   }
+		  HAL_ADC_Stop(&hadc1);
 		  portYIELD_FROM_ISR(woken);
 	  }
 

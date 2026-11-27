@@ -237,10 +237,11 @@ int main(void)
   			tskIDLE_PRIORITY + REPORT_PRINT_PRIO, reportPrintBuffer,  &reportPrintTaskTCB);
   xTaskCreateStatic(motorControl, "Motor Control", MOTOR_CONTROL_SIZE, NULL,
   			tskIDLE_PRIORITY + MOTOR_CONTROL_PRIO, motorControlBuffer,  &motorControlTaskTCB);
-  //xTaskCreateStatic(motorReturn, "Motor Return", MOTOR_RETURN_SIZE, NULL,
-  //		tskIDLE_PRIORITY + MOTOR_RETURN_PRIO, motorReturnBuffer,  &motorReturnTaskTCB);
+  xTaskCreateStatic(motorReturn, "Motor Return", MOTOR_RETURN_SIZE, NULL,
+  		tskIDLE_PRIORITY + MOTOR_RETURN_PRIO, motorReturnBuffer,  &motorReturnTaskTCB);
 
 
+  HAL_TIM_Base_Start_IT(&htim3);
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -667,8 +668,8 @@ void dataProcess(void *argument) {
 				sample_t processed_sample;
 				processed_sample.tick = xTaskGetTickCount();
 				processed_sample.value = saved_samples[current_sample.batch];
-				processed_sample.batch = current.sample.batch;
-				xQueueSend(processDataQueueHandle, &processed_sample, portMAX_DELAY);
+				processed_sample.batch = current_sample.batch;
+				xQueueSend(processedDataQueueHandle, &processed_sample, portMAX_DELAY);
 				measure_count = 0;
 			}
 		}
@@ -698,7 +699,7 @@ void reportPrint(void *argument) {
 	for (;;) {
 		// Prints the processed data
 		xQueueReceive(processedDataQueueHandle, &printing_sample, portMAX_DELAY);
-		LOG("Test Value: [%d]", printing_sample.value);
+		LOG("Test Value: [%d]", (unsigned) printing_sample.value);
 		vTaskDelayUntil(&lastTick, pdMS_TO_TICKS(MIN_PRINT_DELAY));
 	}
 }
@@ -708,8 +709,8 @@ void reportPrint(void *argument) {
 //
 void motorControl(void *argument) {
 	(void)argument;
+	TickType_t lastTick = xTaskGetTickCount();
 	for (;;) {
-		TickType_t lastTick = xTaskGetTickCount();
 		 if ((xSemaphoreTake(motorSem, portMAX_DELAY)) != pdFALSE) {
 			 HAL_GPIO_TogglePin(STEPPER_STEP_GPIO_Port,STEPPER_STEP_Pin);
 			 vTaskDelay(pdMS_TO_TICKS(MOTOR_STEP_WIDTH));
@@ -828,7 +829,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		  // Collect data from ADC1_3, and send into queue
 		  if (HAL_ADC_Start(&hadc1) == HAL_OK) {
 			  if (HAL_ADC_PollForConversion(&hadc1, 100) == HAL_OK) {
-				  sample s = {xTaskGetTickCount(), HAL_ADC_GetValue(&hadc1), state};
+				  sample_t s = {xTaskGetTickCount(), HAL_ADC_GetValue(&hadc1), state};
 				  if (xQueueSendFromISR(rawDataQueueHandle, &s, &woken) != pdPASS) {
 					  	// If data is sent
 				  } else {

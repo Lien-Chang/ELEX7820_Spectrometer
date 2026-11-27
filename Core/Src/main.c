@@ -690,19 +690,19 @@ void dataUpdate(void *argument) {
 	(void)argument;
 	sample_t processed_sample;
 	for (;;) {
-		if (xQueueReceive(processedDataQueueHandle, &printing_sample, portMAX_DELAY) != pdFALSE) {
+		if (xQueueReceive(processedDataQueueHandle, &processed_sample, portMAX_DELAY) != pdFALSE) {
 			// Update the data according to state
 
-			if (printing_sample.batch < WAIT) {
+			if (processed_sample.batch < WAIT) {
 				// Update calibration array
 				xSemaphoreTake(refdataMutex, portMAX_DELAY);
-				reference_bin[printing_sample.batch] = printing_sample.value;
+				reference_bin[processed_sample.batch] = processed_sample.value;
 				xSemaphoreGive(refdataMutex);
 			} else {
 				// Update measure array
-				xSemaphoreTake(measdataMutex, portMAX_DELAY);
-				measure_bin[printing_sample.batch] = printing_sample.value;
-				xSemaphoreGive(measdataMutex);
+				xSemaphoreTake(mesdataMutex, portMAX_DELAY);
+				measure_bin[processed_sample.batch] = processed_sample.value;
+				xSemaphoreGive(mesdataMutex);
 			}
 		}
 	}
@@ -726,9 +726,9 @@ void reportPrint(void *argument) {
 		}
 
 		if (state == PRT) {
-			xSemaphoreTake(measdataMutex, portMAX_DELAY);
+			xSemaphoreTake(mesdataMutex, portMAX_DELAY);
 			// Prints measured data
-			xSemaphoreGive(measdataMutex);
+			xSemaphoreGive(mesdataMutex);
 			state = WAIT;
 		}
 		//LOG("Test Value: [%d]", (unsigned) printing_sample.value);

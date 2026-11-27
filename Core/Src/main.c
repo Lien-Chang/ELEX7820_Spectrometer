@@ -229,8 +229,8 @@ int main(void)
 
   //Static Tasks
   //(Disable some task now for unit testing)
-  //xTaskCreateStatic(dataProcess, "Data Process", DATA_PROCESS_SIZE, NULL,
-  //			tskIDLE_PRIORITY + DATA_PROCESS_PRIO, dataProcessBuffer,  &dataProcessTaskTCB);
+  xTaskCreateStatic(dataProcess, "Data Process", DATA_PROCESS_SIZE, NULL,
+  			tskIDLE_PRIORITY + DATA_PROCESS_PRIO, dataProcessBuffer,  &dataProcessTaskTCB);
   //xTaskCreateStatic(dataUpdate, "Data Update", DATA_UPDATE_SIZE, NULL,
   //			tskIDLE_PRIORITY + DATA_UPDATE_PRIO, dataUpdateBuffer,  &dataUpdateTaskTCB);
   xTaskCreateStatic(reportPrint, "Report Print", REPORT_PRINT_SIZE, NULL,
@@ -652,7 +652,27 @@ void motorInit(void) {
 //
 void dataProcess(void *argument) {
 	(void)argument;
+	sample_t current_sample; // Place to save data from queue
+	double saved_samples[BIN_COUNT]; // Saves processing samples
+	uint32_t measure_count = 0; // Count measures for each batch
 	for (;;) {
+		if (xQueueReceive(rawDataQueueHandle, &current_sample , portMAX_DELAY) != pdFALSE) {
+			// Run the MA filter and record new value
+			saved_samples[current_sample.batch] = saved_samples[current_sample.batch] * (1 - MA_FILTER_WEIGHT);
+			saved_samples[current_sample.batch] +=  current_sample.value * MA_FILTER_WEIGHT;
+			measure_count++;
+
+			// Send to processed queue when enough samples are taken
+			if (measure_count >= MEASURES_PER_BIN) {
+				sample_t processed_sample;
+				processed_sample.tick = xTaskGetTickCount();
+				processed_sample.value = saved_samples[current_sample.batch];
+				processed_sample.batch = current.sample.batch;
+				xQueueSend(processDataQueueHandle, &processed_sample, portMAX_DELAY);
+				measure_count = 0;
+			}
+		}
+
 
 	}
 }
@@ -673,9 +693,12 @@ void dataUpdate(void *argument) {
 //
 void reportPrint(void *argument) {
 	(void)argument;
+	TickType_t lastTick = xTaskGetTickCount();
+	sample_t printing_sample; //Temp, will be removed after unit testing
 	for (;;) {
-		TickType_t lastTick = xTaskGetTickCount();
-		LOG("Test Variable");
+		// Prints the processed data
+		xQueueReceive(processedDataQueueHandle, &printing_sample, portMAX_DELAY);
+		LOG("Test Value: [%d]", printing_sample.value);
 		vTaskDelayUntil(&lastTick, pdMS_TO_TICKS(MIN_PRINT_DELAY));
 	}
 }

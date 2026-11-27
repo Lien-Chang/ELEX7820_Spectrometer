@@ -654,12 +654,11 @@ void motorInit(void) {
 void dataProcess(void *argument) {
 	(void)argument;
 	sample_t current_sample; // Place to save data from queue
-	double saved_samples[BIN_COUNT]; // Saves processing samples
+	double saved_samples[PRT]; // Saves processing samples
 	uint32_t measure_count = 0; // Count measures for each batch
 	for (;;) {
 		if (xQueueReceive(rawDataQueueHandle, &current_sample , portMAX_DELAY) != pdFALSE) {
 			// Run the MA filter and record new value
-			if (current_sample.batch > WAIT) {current_sample.batch -= (BIN_COUNT + 1); }
 			saved_samples[current_sample.batch] = saved_samples[current_sample.batch] * (1 - MA_FILTER_WEIGHT);
 			saved_samples[current_sample.batch] +=  current_sample.value * MA_FILTER_WEIGHT;
 			measure_count++;
@@ -672,10 +671,6 @@ void dataProcess(void *argument) {
 				processed_sample.batch = current_sample.batch;
 				xQueueSend(processedDataQueueHandle, &processed_sample, portMAX_DELAY);
 				measure_count = 0;
-				if (state < (PRT - 1)) {state += 1;}
-				for (uint32_t i = 0; i < MOTOR_STEP_SIZE; i++) {
-					xSemaphoreGive(motorSem);
-				}
 			}
 		}
 
@@ -692,8 +687,14 @@ void dataUpdate(void *argument) {
 	sample_t processed_sample;
 	for (;;) {
 		if (xQueueReceive(processedDataQueueHandle, &processed_sample, portMAX_DELAY) != pdFALSE) {
+			// Update state when sample received
+			if ((state < (PRT - 1)) && (state != WAIT)) {
+				state += 1;
+				for (uint32_t i = 0; i < MOTOR_STEP_SIZE; i++) {
+					xSemaphoreGive(motorSem);
+				}
+			}
 			// Update the data according to state
-
 			if (processed_sample.batch < WAIT) {
 				// Update calibration array
 				xSemaphoreTake(refdataMutex, portMAX_DELAY);
@@ -718,23 +719,36 @@ void reportPrint(void *argument) {
 	TickType_t lastTick = xTaskGetTickCount();
 	sample_t printing_sample; //Temp, will be removed after unit testing
 	uint32_t calibrated = 0;
+	uint32_t printed = 0;
 	for (;;) {
 		// Prints the calibrated data
 		if ((state == WAIT) && (calibrated == 0)) {
 			xSemaphoreTake(refdataMutex, portMAX_DELAY);
 			// Prints calibrated data
+			LOG("Calibrated Data");
+			LOG("----------");
+			for (uint32_t i = 0; i < BIN_COUNT; i++) { LOG("%d, | %d", i, (unsigned) reference_bin[i]); }
+			LOG("----------");
 			xSemaphoreGive(refdataMutex);
 			xSemaphoreGive(motorReturnSem); // Return motor to original position
 			calibrated = 1;
 		}
 
-		if (state == PRT) {
+		if ((state == PRT) && (printed == 0)) {
 			xSemaphoreTake(mesdataMutex, portMAX_DELAY);
 			// Prints measured data
+			LOG("Measured Data");
+			LOG("----------");
+			for (uint32_t i = 0; i < BIN_COUNT; i++) { LOG("%d, | %d", i, (unsigned) measure_bin[i]); }
+			LOG("----------");
 			xSemaphoreGive(mesdataMutex);
 			xSemaphoreGive(motorReturnSem); // Return motor to original position
-			state = WAIT;
+			printed = 1;
 		}
+		if (state == WAIT) {
+			printed = 0; // Prevents the previous block from running during motor movement
+		}
+
 		//LOG("Test Value: [%d]", (unsigned) printing_sample.value);
 		vTaskDelayUntil(&lastTick, pdMS_TO_TICKS(MIN_PRINT_DELAY));
 	}
@@ -753,7 +767,7 @@ void motorControl(void *argument) {
 			 HAL_GPIO_WritePin(STEPPER_STEP_GPIO_Port,STEPPER_STEP_Pin, GPIO_PIN_RESET );
 			 vTaskDelay(pdMS_TO_TICKS(MOTOR_STEP_WIDTH));
 		 }
-			vTaskDelayUntil(&lastTick, pdMS_TO_TICKS(MIN_PRINT_DELAY));
+			vTaskDelayUntil(&lastTick, pdMS_TO_TICKS(MIN_MOTOR_DELAY));
 	}
 }
 
@@ -764,12 +778,14 @@ void motorReturn(void *argument) {
 		 if ((xSemaphoreTake(motorReturnSem, portMAX_DELAY)) != pdFALSE) {
 			 HAL_GPIO_TogglePin(STEPPER_DIRECTION_GPIO_Port, STEPPER_DIRECTION_Pin);
 
-			 for (uint32_t i = 0; i < (BIN_COUNT * MOTOR_STEP_SIZE); i++) {
+			 for (uint32_t i = 0; i < ((BIN_COUNT-1) * MOTOR_STEP_SIZE); i++) {
 				 HAL_GPIO_TogglePin(STEPPER_STEP_GPIO_Port,STEPPER_STEP_Pin);
 				 vTaskDelay(pdMS_TO_TICKS(MOTOR_STEP_WIDTH));
 				 HAL_GPIO_TogglePin(STEPPER_STEP_GPIO_Port,STEPPER_STEP_Pin);
 				 vTaskDelay(pdMS_TO_TICKS(MOTOR_STEP_WIDTH));
 			 }
+
+				state = WAIT; // Gets ready for next measurement once motor is back
 			 HAL_GPIO_TogglePin(STEPPER_DIRECTION_GPIO_Port, STEPPER_DIRECTION_Pin);
 		}
 	}

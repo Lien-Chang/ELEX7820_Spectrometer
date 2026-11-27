@@ -642,8 +642,8 @@ int __io_putchar(int ch) {
 
 // Initialize motor configuration pins
 void motorInit(void) {
-	STEPPER_ENABLE_Pin &= ~STEPPER_ENABLE_GPIO_Port; // Enable low the motor driver
-	STEPPER_DIRECTION_Pin &= ~STEPPER_DIRECTION_GPIO_Port; //Turn direction pin low
+	HAL_GPIO_WritePin(STEPPER_ENABLE_GPIO_Port,STEPPER_ENABLE_Pin, GPIO_PIN_RESET ); //Enable low the motor driver
+	HAL_GPIO_WritePin(STEPPER_DIRECTION_GPIO_Port,STEPPER_DIRECTION_Pin, GPIO_PIN_RESET ); // Set direction pin low
 }
 //
 // Takes data from queue, check the batch and process it through MA filter,

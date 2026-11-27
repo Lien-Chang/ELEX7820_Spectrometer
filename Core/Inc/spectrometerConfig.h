@@ -17,6 +17,9 @@
 #define TICKS_PER_BIN 2000 //Ticks the system takes measurements for each bin
 #define MOTOR_STEP_SIZE 5 // Motor step count between each bin
 
+// Queue Configurations
+#define QUEUE_DEPTH 8
+
 // Task sizes by word count
 #define DATA_PROCESS_SIZE 256 // 1KB
 #define DATA_UPDATE_SIZE 256 // 1KB
@@ -25,11 +28,10 @@
 #define MOTOR_RETURN_SIZE 128 // 0.5KB
 
 // Task priority settings, all are offsets above taskIdle
-#define DATA_PROCESS_PRIO 1 //
+#define DATA_PROCESS_PRIO 1 // Lowest to prevent overtaking other tasks
 #define DATA_UPDATE_PRIO 2 //
 #define REPORT_PRINT_PRIO 2 //
-#define MOTOR_CONTROL_PRIO 3 //
-#define MOTOR_RETURN_PRIO 3 //
-
+#define MOTOR_CONTROL_PRIO 3 // Highest to ensure control
+#define MOTOR_RETURN_PRIO 3 // Highest to ensure control
 
 #endif

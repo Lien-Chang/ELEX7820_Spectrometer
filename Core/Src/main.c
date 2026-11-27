@@ -88,13 +88,24 @@ const osThreadAttr_t defaultTask_attributes = {
 	static uint32_t reference_bin[BIN_COUNT];
 	static uint32_t measure_bin[BIN_COUNT];
 	static volatile uint32_t state = 0;
+
 	QueueHandle_t rawDataQueueHandle = NULL; // Queue for raw data to process task
 	QueueHandle_t processedDataQueueHandle = NULL; // Queue for processed data to printing task
-	SemaphoreHandle_t motorSemHandle = NULL; // Signal flag to control motor stepping
-	SemaphoreHandle_t motorReturnSemHandle = NULL; // Signal flag to return the motor position
-	SemaphoreHandle_t refdataMutexHandle = NULL; // Mutex to prevent reference data changing while printing
-	SemaphoreHandle_t mesdataMutexHandle = NULL; // Mutex to prevent measured data changing while printing
+	static StaticQueue_t rawDataQueue;
+	static StaticQueue_t processedDataQueue;
+	uint8_t rawDataQueueStack[QUEUE_DEPTH * sizeof(sample_t)];
+	uint8_t processedDataQueueStack[QUEUE_DEPTH * sizeof(sample_t)];
 
+
+	SemaphoreHandle_t motorSem = NULL; // Signal flag to control motor stepping
+	SemaphoreHandle_t motorReturnSem = NULL; // Signal flag to return the motor position
+	SemaphoreHandle_t refdataMutex = NULL; // Mutex to prevent reference data changing while printing
+	SemaphoreHandle_t mesdataMutex = NULL; // Mutex to prevent measured data changing while printing
+
+	StaticSemaphore_t motorSemBuffer;
+	StaticSemaphore_t motorReturnSemBuffer;
+	StaticSemaphore_t refdataMutexBuffer;
+	StaticSemaphore_t mesdataMutexBuffer;
 	// Stack buffers for static tasks
 	StackType_t  dataProcessBuffer[DATA_PROCESS_SIZE];
 	StackType_t  dataUpdateBuffer[DATA_UPDATE_SIZE];
@@ -204,6 +215,19 @@ int main(void)
   motorInit(); // Setup the motor
 
   // Establish RTOS System
+
+  //Static Queues
+  rawDataQueueHandle = xQueueCreateStatic(QUEUE_DEPTH, sizeof(sample_t), rawDataQueueStack, &rawDataQueue);
+  processedDataQueueHandle = xQueueCreateStatic(QUEUE_DEPTH, sizeof(sample_t), processedDataQueueStack, &processedDataQueue);
+
+  //Static Mutex & Semaphors
+  motorSem = xSemaphoreCreateCountingStatic(MOTOR_STEP_SIZE, 0, &motorSemBuffer);
+  motorReturnSem = xSemaphoreCreateBinaryStatic(&motorReturnSemBuffer);
+  refdataMutex = xSemaphoreCreateMutexStatic(&refdataMutexBuffer);
+  mesdataMutex = xSemaphoreCreateMutexStatic(&mesdataMutexBuffer);
+
+
+  //Static Tasks
   xTaskCreateStatic(dataProcess, "Data Process", DATA_PROCESS_SIZE, NULL,
   			tskIDLE_PRIORITY + DATA_PROCESS_PRIO, dataProcessBuffer,  &dataProcessTaskTCB);
   xTaskCreateStatic(dataUpdate, "Data Update", DATA_UPDATE_SIZE, NULL,
@@ -618,7 +642,8 @@ int __io_putchar(int ch) {
 
 // Initialize motor configuration pins
 void motorInit(void) {
-
+	STEPPER_ENABLE_Pin &= ~STEPPER_ENABLE_GPIO_Port; // Enable low the motor driver
+	STEPPER_DIRECTION_Pin &= ~STEPPER_DIRECTION_GPIO_Port; //Turn direction pin low
 }
 //
 // Takes data from queue, check the batch and process it through MA filter,

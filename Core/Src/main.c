@@ -231,8 +231,8 @@ int main(void)
   //(Disable some task now for unit testing)
   xTaskCreateStatic(dataProcess, "Data Process", DATA_PROCESS_SIZE, NULL,
   			tskIDLE_PRIORITY + DATA_PROCESS_PRIO, dataProcessBuffer,  &dataProcessTaskTCB);
-  //xTaskCreateStatic(dataUpdate, "Data Update", DATA_UPDATE_SIZE, NULL,
-  //			tskIDLE_PRIORITY + DATA_UPDATE_PRIO, dataUpdateBuffer,  &dataUpdateTaskTCB);
+  xTaskCreateStatic(dataUpdate, "Data Update", DATA_UPDATE_SIZE, NULL,
+  			tskIDLE_PRIORITY + DATA_UPDATE_PRIO, dataUpdateBuffer,  &dataUpdateTaskTCB);
   xTaskCreateStatic(reportPrint, "Report Print", REPORT_PRINT_SIZE, NULL,
   			tskIDLE_PRIORITY + REPORT_PRINT_PRIO, reportPrintBuffer,  &reportPrintTaskTCB);
   xTaskCreateStatic(motorControl, "Motor Control", MOTOR_CONTROL_SIZE, NULL,
@@ -659,6 +659,7 @@ void dataProcess(void *argument) {
 	for (;;) {
 		if (xQueueReceive(rawDataQueueHandle, &current_sample , portMAX_DELAY) != pdFALSE) {
 			// Run the MA filter and record new value
+			if (current_sample.batch > WAIT) {current_sample.batch -= (BIN_COUNT + 1); }
 			saved_samples[current_sample.batch] = saved_samples[current_sample.batch] * (1 - MA_FILTER_WEIGHT);
 			saved_samples[current_sample.batch] +=  current_sample.value * MA_FILTER_WEIGHT;
 			measure_count++;
@@ -671,7 +672,7 @@ void dataProcess(void *argument) {
 				processed_sample.batch = current_sample.batch;
 				xQueueSend(processedDataQueueHandle, &processed_sample, portMAX_DELAY);
 				measure_count = 0;
-				state += 1;
+				if (state < (PRT - 1)) {state += 1;}
 				for (uint32_t i = 0; i < MOTOR_STEP_SIZE; i++) {
 					xSemaphoreGive(motorSem);
 				}
@@ -701,7 +702,8 @@ void dataUpdate(void *argument) {
 			} else {
 				// Update measure array
 				xSemaphoreTake(mesdataMutex, portMAX_DELAY);
-				measure_bin[processed_sample.batch] = processed_sample.value;
+				measure_bin[processed_sample.batch - BIN_COUNT - 1] = processed_sample.value;
+				if (processed_sample.batch == (PRT - 1)) {state += 1;}
 				xSemaphoreGive(mesdataMutex);
 			}
 		}
@@ -722,6 +724,7 @@ void reportPrint(void *argument) {
 			xSemaphoreTake(refdataMutex, portMAX_DELAY);
 			// Prints calibrated data
 			xSemaphoreGive(refdataMutex);
+			xSemaphoreGive(motorReturnSem); // Return motor to original position
 			calibrated = 1;
 		}
 
@@ -729,6 +732,7 @@ void reportPrint(void *argument) {
 			xSemaphoreTake(mesdataMutex, portMAX_DELAY);
 			// Prints measured data
 			xSemaphoreGive(mesdataMutex);
+			xSemaphoreGive(motorReturnSem); // Return motor to original position
 			state = WAIT;
 		}
 		//LOG("Test Value: [%d]", (unsigned) printing_sample.value);
@@ -744,12 +748,12 @@ void motorControl(void *argument) {
 	TickType_t lastTick = xTaskGetTickCount();
 	for (;;) {
 		 if ((xSemaphoreTake(motorSem, portMAX_DELAY)) != pdFALSE) {
-			 HAL_GPIO_TogglePin(STEPPER_STEP_GPIO_Port,STEPPER_STEP_Pin);
+			 HAL_GPIO_WritePin(STEPPER_STEP_GPIO_Port,STEPPER_STEP_Pin, GPIO_PIN_SET );
 			 vTaskDelay(pdMS_TO_TICKS(MOTOR_STEP_WIDTH));
-			 HAL_GPIO_TogglePin(STEPPER_STEP_GPIO_Port,STEPPER_STEP_Pin);
+			 HAL_GPIO_WritePin(STEPPER_STEP_GPIO_Port,STEPPER_STEP_Pin, GPIO_PIN_RESET );
+			 vTaskDelay(pdMS_TO_TICKS(MOTOR_STEP_WIDTH));
 		 }
-
-		vTaskDelayUntil(&lastTick, pdMS_TO_TICKS(MIN_PRINT_DELAY));
+			vTaskDelayUntil(&lastTick, pdMS_TO_TICKS(MIN_PRINT_DELAY));
 	}
 }
 
@@ -780,7 +784,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) /* runs inside the ISR */
  // User button ISR
  	 if (state == WAIT) {state = MEASURE;}
  	 // Put extra things here for unit testing
- 	 xSemaphoreGiveFromISR(motorSem, &woken); // Move the motor by 1 step
  	 //
  portYIELD_FROM_ISR(woken);
  }

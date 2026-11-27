@@ -14,7 +14,7 @@
  * 17 -> PRT Print and return to WAIT
  *
  */
-#define MEASURES_PER_BIN 10 //Ticks the system takes measurements for each bin
+#define MEASURES_PER_BIN 50 //Ticks the system takes measurements for each bin
 #define MOTOR_STEP_SIZE 5 // Motor step count between each bin
 #define MIN_PRINT_DELAY 1 // Minimum logging output delay in ms
 #define MOTOR_STEP_WIDTH 1 // Duration of motor step pulse in ms

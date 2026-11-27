@@ -701,10 +701,17 @@ void motorReturn(void *argument) {
 	(void)argument;
 	for (;;) {
 		// Toggles direction, move motor N times and toggles direction back
-		//HAL_GPIO_TogglePin(STEPPER_DIRECTION_GPIO_Port, STEPPER_DIRECTION_Pin);
+		 if ((xSemaphoreTake(motorReturnSem, portMAX_DELAY)) != pdFALSE) {
+			 HAL_GPIO_TogglePin(STEPPER_DIRECTION_GPIO_Port, STEPPER_DIRECTION_Pin);
 
-		//HAL_GPIO_TogglePin(STEPPER_DIRECTION_GPIO_Port, STEPPER_DIRECTION_Pin);
-
+			 for (uint32_t i = 0; i < (BIN_COUNT * MOTOR_STEP_SIZE); i++) {
+				 HAL_GPIO_TogglePin(STEPPER_STEP_GPIO_Port,STEPPER_STEP_Pin);
+				 vTaskDelay(pdMS_TO_TICKS(MOTOR_STEP_WIDTH));
+				 HAL_GPIO_TogglePin(STEPPER_STEP_GPIO_Port,STEPPER_STEP_Pin);
+				 vTaskDelay(pdMS_TO_TICKS(MOTOR_STEP_WIDTH));
+			 }
+			 HAL_GPIO_TogglePin(STEPPER_DIRECTION_GPIO_Port, STEPPER_DIRECTION_Pin);
+		}
 	}
 }
 

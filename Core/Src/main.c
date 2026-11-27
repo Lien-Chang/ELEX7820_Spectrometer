@@ -228,16 +228,17 @@ int main(void)
 
 
   //Static Tasks
-  xTaskCreateStatic(dataProcess, "Data Process", DATA_PROCESS_SIZE, NULL,
-  			tskIDLE_PRIORITY + DATA_PROCESS_PRIO, dataProcessBuffer,  &dataProcessTaskTCB);
-  xTaskCreateStatic(dataUpdate, "Data Update", DATA_UPDATE_SIZE, NULL,
-  			tskIDLE_PRIORITY + DATA_UPDATE_PRIO, dataUpdateBuffer,  &dataUpdateTaskTCB);
+  //(Disable some task now for unit testing)
+  //xTaskCreateStatic(dataProcess, "Data Process", DATA_PROCESS_SIZE, NULL,
+  //			tskIDLE_PRIORITY + DATA_PROCESS_PRIO, dataProcessBuffer,  &dataProcessTaskTCB);
+  //xTaskCreateStatic(dataUpdate, "Data Update", DATA_UPDATE_SIZE, NULL,
+  //			tskIDLE_PRIORITY + DATA_UPDATE_PRIO, dataUpdateBuffer,  &dataUpdateTaskTCB);
   xTaskCreateStatic(reportPrint, "Report Print", REPORT_PRINT_SIZE, NULL,
   			tskIDLE_PRIORITY + REPORT_PRINT_PRIO, reportPrintBuffer,  &reportPrintTaskTCB);
-  xTaskCreateStatic(motorControl, "Motor Control", MOTOR_CONTROL_SIZE, NULL,
-  			tskIDLE_PRIORITY + MOTOR_CONTROL_PRIO, motorControlBuffer,  &motorControlTaskTCB);
-  xTaskCreateStatic(motorReturn, "Motor Return", MOTOR_RETURN_SIZE, NULL,
-  			tskIDLE_PRIORITY + MOTOR_RETURN_PRIO, motorReturnBuffer,  &motorReturnTaskTCB);
+  //xTaskCreateStatic(motorControl, "Motor Control", MOTOR_CONTROL_SIZE, NULL,
+  //			tskIDLE_PRIORITY + MOTOR_CONTROL_PRIO, motorControlBuffer,  &motorControlTaskTCB);
+  //xTaskCreateStatic(motorReturn, "Motor Return", MOTOR_RETURN_SIZE, NULL,
+  //		tskIDLE_PRIORITY + MOTOR_RETURN_PRIO, motorReturnBuffer,  &motorReturnTaskTCB);
 
 
   /* USER CODE END 2 */
@@ -673,7 +674,9 @@ void dataUpdate(void *argument) {
 void reportPrint(void *argument) {
 	(void)argument;
 	for (;;) {
-
+		TickType_t lastTick = xTaskGetTickCount();
+		LOG("Test Variable");
+		vTaskDelayUntil(&lastTick, pdMS_TO_TICKS(MIN_PRINT_DELAY));
 	}
 }
 //

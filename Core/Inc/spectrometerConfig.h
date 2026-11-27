@@ -16,6 +16,7 @@
  */
 #define TICKS_PER_BIN 2000 //Ticks the system takes measurements for each bin
 #define MOTOR_STEP_SIZE 5 // Motor step count between each bin
+#define MIN_PRINT_DELAY 5 // Minimum logging output delay in ms
 
 // Queue Configurations
 #define QUEUE_DEPTH 8

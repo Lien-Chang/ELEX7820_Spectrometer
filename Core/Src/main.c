@@ -671,6 +671,10 @@ void dataProcess(void *argument) {
 				processed_sample.batch = current_sample.batch;
 				xQueueSend(processedDataQueueHandle, &processed_sample, portMAX_DELAY);
 				measure_count = 0;
+				state += 1;
+				for (uint32_t i = 0; i < MOTOR_STEP_SIZE; i++) {
+					xSemaphoreGive(motorSem);
+				}
 			}
 		}
 
@@ -684,8 +688,23 @@ void dataProcess(void *argument) {
 //
 void dataUpdate(void *argument) {
 	(void)argument;
+	sample_t processed_sample;
 	for (;;) {
+		if (xQueueReceive(processedDataQueueHandle, &printing_sample, portMAX_DELAY) != pdFALSE) {
+			// Update the data according to state
 
+			if (printing_sample.batch < WAIT) {
+				// Update calibration array
+				xSemaphoreTake(refdataMutex, portMAX_DELAY);
+				reference_bin[printing_sample.batch] = printing_sample.value;
+				xSemaphoreGive(refdataMutex);
+			} else {
+				// Update measure array
+				xSemaphoreTake(measdataMutex, portMAX_DELAY);
+				measure_bin[printing_sample.batch] = printing_sample.value;
+				xSemaphoreGive(measdataMutex);
+			}
+		}
 	}
 }
 //
@@ -696,10 +715,23 @@ void reportPrint(void *argument) {
 	(void)argument;
 	TickType_t lastTick = xTaskGetTickCount();
 	sample_t printing_sample; //Temp, will be removed after unit testing
+	uint32_t calibrated = 0;
 	for (;;) {
-		// Prints the processed data
-		xQueueReceive(processedDataQueueHandle, &printing_sample, portMAX_DELAY);
-		LOG("Test Value: [%d]", (unsigned) printing_sample.value);
+		// Prints the calibrated data
+		if ((state == WAIT) && (calibrated == 0)) {
+			xSemaphoreTake(refdataMutex, portMAX_DELAY);
+			// Prints calibrated data
+			xSemaphoreGive(refdataMutex);
+			calibrated = 1;
+		}
+
+		if (state == PRT) {
+			xSemaphoreTake(measdataMutex, portMAX_DELAY);
+			// Prints measured data
+			xSemaphoreGive(measdataMutex);
+			state = WAIT;
+		}
+		//LOG("Test Value: [%d]", (unsigned) printing_sample.value);
 		vTaskDelayUntil(&lastTick, pdMS_TO_TICKS(MIN_PRINT_DELAY));
 	}
 }
@@ -827,17 +859,20 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 	  {
 		  BaseType_t woken = pdFALSE;
 		  // Collect data from ADC1_3, and send into queue
-		  if (HAL_ADC_Start(&hadc1) == HAL_OK) {
-			  if (HAL_ADC_PollForConversion(&hadc1, 100) == HAL_OK) {
-				  sample_t s = {xTaskGetTickCount(), HAL_ADC_GetValue(&hadc1), state};
-				  if (xQueueSendFromISR(rawDataQueueHandle, &s, &woken) != pdPASS) {
-					  	// If data is sent
-				  } else {
-					  // If data is dropped
+		  // Data should not be taken during WAIT state
+		  if ((state != WAIT) && (state != PRT)) {
+			  if (HAL_ADC_Start(&hadc1) == HAL_OK) {
+				  if (HAL_ADC_PollForConversion(&hadc1, 100) == HAL_OK) {
+					  sample_t s = {xTaskGetTickCount(), HAL_ADC_GetValue(&hadc1), state};
+					  if (xQueueSendFromISR(rawDataQueueHandle, &s, &woken) != pdPASS) {
+						  	// If data is sent
+					  } else {
+						  // If data is dropped
+					  }
 				  }
-			  }
-		   }
-		  HAL_ADC_Stop(&hadc1);
+			   }
+			  HAL_ADC_Stop(&hadc1);
+		  }
 		  portYIELD_FROM_ISR(woken);
 	  }
 

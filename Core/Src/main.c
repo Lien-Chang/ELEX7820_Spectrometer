@@ -102,12 +102,13 @@ const osThreadAttr_t defaultTask_attributes = {
 	StackType_t  motorControlBuffer[MOTOR_CONTROL_SIZE];
 	StackType_t  motorReturnBuffer[MOTOR_RETURN_SIZE];
 
-	// Task handles for static tasks
-	StaticTask_t  dataProcessTaskHandle;
-	StaticTask_t  dataUpdateTaskHandle;
-	StaticTask_t  reportPrintTaskHandle;
-	StaticTask_t  motorControlTaskHandle;
-	StaticTask_t  motorReturnTaskHandle;
+	// Task TCB for static tasks
+	// Task handles should be added if task notification is used
+	StaticTask_t  dataProcessTaskTCB;
+	StaticTask_t  dataUpdateTaskTCB;
+	StaticTask_t  reportPrintTaskTCB;
+	StaticTask_t  motorControlTaskTCB;
+	StaticTask_t  motorReturnTaskTCB;
 
 
 /* USER CODE END PV */
@@ -138,12 +139,12 @@ void dataProcess(void *argument);
 //
 void dataUpdate(void *argument);
 //
-// Prints the result through UART at state = MEASURE - 1 and state = PRT, then moves state to FIN
+// Prints the result through UART at state edge = BIN_COUNT -> WAIT and state = PRT, then moves state back to WAIT
 // Lowest priority of all tasks
 //
 void reportPrint(void *argument);
 //
-// Waits for motorMutex, and steps the motor by 1 when mutex arrives under CALIBRAION and MEASURE states.
+// Steps the motor by MOTOR_STEP_SIZE when semaphor arrives under CALIBRAION and MEASURE states.
 // Has highest prio of all tasks
 //
 void motorControl(void *argument);
@@ -204,15 +205,15 @@ int main(void)
 
   // Establish RTOS System
   xTaskCreateStatic(dataProcess, "Data Process", DATA_PROCESS_SIZE, NULL,
-  			tskIDLE_PRIORITY + DATA_PROCESS_PRIO, dataProcessBuffer,  &dataProcessTaskHandle);
+  			tskIDLE_PRIORITY + DATA_PROCESS_PRIO, dataProcessBuffer,  &dataProcessTaskTCB);
   xTaskCreateStatic(dataUpdate, "Data Update", DATA_UPDATE_SIZE, NULL,
-  			tskIDLE_PRIORITY + DATA_UPDATE_PRIO, dataUpdateBuffer,  &dataUpdateTaskHandle);
+  			tskIDLE_PRIORITY + DATA_UPDATE_PRIO, dataUpdateBuffer,  &dataUpdateTaskTCB);
   xTaskCreateStatic(reportPrint, "Report Print", REPORT_PRINT_SIZE, NULL,
-  			tskIDLE_PRIORITY + REPORT_PRINT_PRIO, reportPrintBuffer,  &reportPrintTaskHandle);
+  			tskIDLE_PRIORITY + REPORT_PRINT_PRIO, reportPrintBuffer,  &reportPrintTaskTCB);
   xTaskCreateStatic(motorControl, "Motor Control", MOTOR_CONTROL_SIZE, NULL,
-  			tskIDLE_PRIORITY + MOTOR_CONTROL_PRIO, motorControlBuffer,  &motorControlTaskHandle);
+  			tskIDLE_PRIORITY + MOTOR_CONTROL_PRIO, motorControlBuffer,  &motorControlTaskTCB);
   xTaskCreateStatic(motorReturn, "Motor Return", MOTOR_RETURN_SIZE, NULL,
-  			tskIDLE_PRIORITY + MOTOR_RETURN_PRIO, motorReturnBuffer,  &motorReturnTaskHandle);
+  			tskIDLE_PRIORITY + MOTOR_RETURN_PRIO, motorReturnBuffer,  &motorReturnTaskTCB);
 
 
   /* USER CODE END 2 */
@@ -625,7 +626,9 @@ void motorInit(void) {
 //
 void dataProcess(void *argument) {
 	(void)argument;
+	for (;;) {
 
+	}
 }
 //
 // Checks the state of the machine, takes data from a queue and updates it accordingly
@@ -634,7 +637,9 @@ void dataProcess(void *argument) {
 //
 void dataUpdate(void *argument) {
 	(void)argument;
+	for (;;) {
 
+	}
 }
 //
 // Prints the result through UART at state = MEASURE - 1 and state = PRT, then moves state to FIN
@@ -642,19 +647,26 @@ void dataUpdate(void *argument) {
 //
 void reportPrint(void *argument) {
 	(void)argument;
+	for (;;) {
 
+	}
 }
 //
-// Waits for motorMutex, and steps the motor by 1 when mutex arrives under CALIBRAION and MEASURE states.
+// Steps the motor by 1 when semaphor arrives under CALIBRAION and MEASURE states.
 // Has highest prio of all tasks
 //
 void motorControl(void *argument) {
 	(void)argument;
+	for (;;) {
 
+	}
 }
 
 void motorReturn(void *argument) {
 	(void)argument;
+	for (;;) {
+
+	}
 }
 
 

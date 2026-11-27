@@ -4,9 +4,16 @@
 
 #define BIN_COUNT 8 //Total number of bins to calculate
 #define CALIBRATION 0 // State number of the calibration states
+#define WAIT BIN_COUNT // State number after calibraion, waiting  for input
 #define MEASURE (BIN_COUNT + 1) // Start number of the measuring states
 #define PRT (MEASURE + BIN_COUNT) // Printing state number
-#define FIN (PRT +1) // Finish state number, waiting for next number
+/* Current Setup
+ * 0 ~ 7 -> Calibration States, moves to WAIT after it finishes
+ * 8 -> Waiting
+ * 9 ~ 16 -> Measure States (Use [MEASURE - WAIT - 1] to index)
+ * 17 -> PRT Print and return to WAIT
+ *
+ */
 #define TICKS_PER_BIN 2000 //Ticks the system takes measurements for each bin
 #define MOTOR_STEP_SIZE 5 // Motor step count between each bin
 

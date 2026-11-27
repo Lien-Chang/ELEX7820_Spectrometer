@@ -690,6 +690,10 @@ void motorControl(void *argument) {
 void motorReturn(void *argument) {
 	(void)argument;
 	for (;;) {
+		// Toggles direction, move motor N times and toggles direction back
+		//HAL_GPIO_TogglePin(STEPPER_DIRECTION_GPIO_Port, STEPPER_DIRECTION_Pin);
+
+		//HAL_GPIO_TogglePin(STEPPER_DIRECTION_GPIO_Port, STEPPER_DIRECTION_Pin);
 
 	}
 }

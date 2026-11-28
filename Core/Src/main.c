@@ -685,6 +685,9 @@ void dataProcess(void *argument) {
 void dataUpdate(void *argument) {
 	(void)argument;
 	sample_t processed_sample;
+	for (uint32_t i = 0; i < MOTOR_STEP_SIZE; i++) {
+		xSemaphoreGive(motorSem);
+	}
 	for (;;) {
 		if (xQueueReceive(processedDataQueueHandle, &processed_sample, portMAX_DELAY) != pdFALSE) {
 			// Update state when sample received

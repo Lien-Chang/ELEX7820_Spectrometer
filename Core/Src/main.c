@@ -139,6 +139,9 @@ void StartDefaultTask(void *argument);
 // Initialize motor configuration pins
 void motorInit(void);
 //
+// Change the state of LED lights onboard
+void ledConfigure(uint32_t RED_STATE, uint32_t GREEN_STATE, uint32_t BLUE_STATE);
+//
 // Takes data from queue, check the batch and process it through MA filter,
 // Outputs data to an update queue
 //
@@ -213,6 +216,7 @@ int main(void)
   //Initialize
   setvbuf(stdout, NULL, _IONBF, 0); /* no buffering: print immediately */
   motorInit(); // Setup the motor
+  ledConfigure(1,0,0); // LED starts as red
 
   // Establish RTOS System
 
@@ -648,6 +652,20 @@ void motorInit(void) {
 	HAL_GPIO_WritePin(STEPPER_DIRECTION_GPIO_Port,STEPPER_DIRECTION_Pin, GPIO_PIN_RESET ); // Set direction pin low
 }
 //
+// Change the led state
+void ledConfigure(uint32_t RED_STATE, uint32_t GREEN_STATE, uint32_t BLUE_STATE) {
+	uint32_t states[3] = {RED_STATE, GREEN_STATE, BLUE_STATE};
+	GPIO_TypeDef * ports[3] = {LD1_GPIO_Port, LD2_GPIO_Port, LD3_GPIO_Port};
+	uint16_t pins[3] = {LD1_Pin, LD2_Pin, LD3_Pin};
+	for (uint32_t i = 0; i < 3; i++) {
+		if (states[i]) {
+			HAL_GPIO_WritePin(ports[i], pins[i], GPIO_PIN_SET);
+		} else {
+			HAL_GPIO_WritePin(ports[i], pins[i], GPIO_PIN_RESET);
+		}
+	}
+}
+//
 // Takes data from queue, check the batch and process it through MA filter,
 // Outputs data to an update queue
 //
@@ -738,6 +756,7 @@ void reportPrint(void *argument) {
 		}
 
 		if ((state == PRT) && (printed == 0)) {
+			ledConfigure(0,1,1);
 			xSemaphoreTake(mesdataMutex, portMAX_DELAY);
 			// Prints measured data
 			LOG("Measured Data");
@@ -789,6 +808,7 @@ void motorReturn(void *argument) {
 			 }
 
 				state = WAIT; // Gets ready for next measurement once motor is back
+				ledConfigure(0,1,0);
 			 HAL_GPIO_TogglePin(STEPPER_DIRECTION_GPIO_Port, STEPPER_DIRECTION_Pin);
 		}
 	}
@@ -801,7 +821,10 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) /* runs inside the ISR */
  if (GPIO_Pin == B1_Pin) {
  BaseType_t woken = pdFALSE;
  // User button ISR
- 	 if (state == WAIT) {state = MEASURE;}
+ 	 if (state == WAIT) {
+ 		ledConfigure(0,0,1);
+ 		 state = MEASURE;
+ 	 }
  	 // Put extra things here for unit testing
  	 //
  portYIELD_FROM_ISR(woken);

@@ -673,6 +673,10 @@ void dataProcess(void *argument) {
 	(void)argument;
 	sample_t current_sample; // Place to save data from queue
 	double saved_samples[PRT]; // Saves processing samples
+	// Init the array to avoid problems
+	for (uint32_t i = 0; i < PRT; i++) {
+		saved_samples[i] = 0;
+	}
 	uint32_t measure_count = 0; // Count measures for each batch
 	for (;;) {
 		if (xQueueReceive(rawDataQueueHandle, &current_sample , portMAX_DELAY) != pdFALSE) {
@@ -708,6 +712,7 @@ void dataUpdate(void *argument) {
 	}
 	for (;;) {
 		if (xQueueReceive(processedDataQueueHandle, &processed_sample, portMAX_DELAY) != pdFALSE) {
+
 			// Update state when sample received
 			if ((state < (PRT - 1)) && (state != WAIT)) {
 				state += 1;
@@ -715,6 +720,7 @@ void dataUpdate(void *argument) {
 					xSemaphoreGive(motorSem);
 				}
 			}
+
 			// Update the data according to state
 			if (processed_sample.batch < WAIT) {
 				// Update calibration array
@@ -728,6 +734,8 @@ void dataUpdate(void *argument) {
 				if (processed_sample.batch == (PRT - 1)) {state += 1;}
 				xSemaphoreGive(mesdataMutex);
 			}
+
+
 		}
 	}
 }
@@ -738,7 +746,6 @@ void dataUpdate(void *argument) {
 void reportPrint(void *argument) {
 	(void)argument;
 	TickType_t lastTick = xTaskGetTickCount();
-	sample_t printing_sample; //Temp, will be removed after unit testing
 	uint32_t calibrated = 0;
 	uint32_t printed = 0;
 	for (;;) {

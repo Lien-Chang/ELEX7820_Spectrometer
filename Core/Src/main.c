@@ -186,7 +186,7 @@ int main(void)
   /* USER CODE END 1 */
 
   /* MPU Configuration--------------------------------------------------------*/
-  MPU_Config();
+   MPU_Config();
 
   /* MCU Configuration--------------------------------------------------------*/
 
@@ -216,7 +216,7 @@ int main(void)
   //Initialize
   setvbuf(stdout, NULL, _IONBF, 0); /* no buffering: print immediately */
   motorInit(); // Setup the motor
-  ledConfigure(1,0,0); // LED starts as red
+  ledConfigure(1,0,0); //
 
   // Establish RTOS System
 
@@ -654,7 +654,7 @@ void motorInit(void) {
 //
 // Change the led state
 void ledConfigure(uint32_t RED_STATE, uint32_t GREEN_STATE, uint32_t BLUE_STATE) {
-	uint32_t states[3] = {RED_STATE, GREEN_STATE, BLUE_STATE};
+	uint32_t states[3] = {GREEN_STATE, BLUE_STATE, RED_STATE};
 	GPIO_TypeDef * ports[3] = {LD1_GPIO_Port, LD2_GPIO_Port, LD3_GPIO_Port};
 	uint16_t pins[3] = {LD1_Pin, LD2_Pin, LD3_Pin};
 	for (uint32_t i = 0; i < 3; i++) {
@@ -748,7 +748,7 @@ void reportPrint(void *argument) {
 			// Prints calibrated data
 			LOG("Calibrated Data");
 			LOG("----------");
-			for (uint32_t i = 0; i < BIN_COUNT; i++) { LOG("%d, | %d", i, (unsigned) reference_bin[i]); }
+			for (uint32_t i = 0; i < BIN_COUNT; i++) { LOG("%d | %d", i, (unsigned) reference_bin[i]); }
 			LOG("----------");
 			xSemaphoreGive(refdataMutex);
 			xSemaphoreGive(motorReturnSem); // Return motor to original position
@@ -761,7 +761,7 @@ void reportPrint(void *argument) {
 			// Prints measured data
 			LOG("Measured Data");
 			LOG("----------");
-			for (uint32_t i = 0; i < BIN_COUNT; i++) { LOG("%d, | %d", i, (unsigned) measure_bin[i]); }
+			for (uint32_t i = 0; i < BIN_COUNT; i++) { LOG("%d | %d", i, (unsigned) measure_bin[i]); }
 			LOG("----------");
 			xSemaphoreGive(mesdataMutex);
 			xSemaphoreGive(motorReturnSem); // Return motor to original position

@@ -3,16 +3,17 @@ LibFiles=Drivers\STM32F7xx_HAL_Driver\Inc\stm32f7xx_hal_tim.h;Drivers\STM32F7xx_
 
 [PreviousUsedCubeIDEFiles]
 SourceFiles=Core\Src\main.c;Core\Src\freertos.c;Core\Src\stm32f7xx_it.c;Core\Src\stm32f7xx_hal_msp.c;Core\Src\stm32f7xx_hal_timebase_tim.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_tim.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_tim_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_adc.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_adc_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_rcc.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_rcc_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_flash.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_flash_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_gpio.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_dma.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_dma_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_pwr.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_pwr_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_cortex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_i2c.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_i2c_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_exti.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_eth.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_uart.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_uart_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_pcd.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_pcd_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_ll_usb.c;Middlewares\Third_Party\FreeRTOS\Source\croutine.c;Middlewares\Third_Party\FreeRTOS\Source\event_groups.c;Middlewares\Third_Party\FreeRTOS\Source\list.c;Middlewares\Third_Party\FreeRTOS\Source\queue.c;Middlewares\Third_Party\FreeRTOS\Source\stream_buffer.c;Middlewares\Third_Party\FreeRTOS\Source\tasks.c;Middlewares\Third_Party\FreeRTOS\Source\timers.c;Middlewares\Third_Party\FreeRTOS\Source\CMSIS_RTOS_V2\cmsis_os2.c;Middlewares\Third_Party\FreeRTOS\Source\portable\MemMang\heap_4.c;Middlewares\Third_Party\FreeRTOS\Source\portable\GCC\ARM_CM7\r0p1\port.c;Drivers\CMSIS\Device\ST\STM32F7xx\Source\Templates\system_stm32f7xx.c;Core\Src\system_stm32f7xx.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_tim.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_tim_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_adc.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_adc_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_rcc.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_rcc_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_flash.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_flash_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_gpio.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_dma.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_dma_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_pwr.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_pwr_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_cortex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_i2c.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_i2c_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_exti.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_eth.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_uart.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_uart_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_pcd.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_hal_pcd_ex.c;Drivers\STM32F7xx_HAL_Driver\Src\stm32f7xx_ll_usb.c;Middlewares\Third_Party\FreeRTOS\Source\croutine.c;Middlewares\Third_Party\FreeRTOS\Source\event_groups.c;Middlewares\Third_Party\FreeRTOS\Source\list.c;Middlewares\Third_Party\FreeRTOS\Source\queue.c;Middlewares\Third_Party\FreeRTOS\Source\stream_buffer.c;Middlewares\Third_Party\FreeRTOS\Source\tasks.c;Middlewares\Third_Party\FreeRTOS\Source\timers.c;Middlewares\Third_Party\FreeRTOS\Source\CMSIS_RTOS_V2\cmsis_os2.c;Middlewares\Third_Party\FreeRTOS\Source\portable\MemMang\heap_4.c;Middlewares\Third_Party\FreeRTOS\Source\portable\GCC\ARM_CM7\r0p1\port.c;Drivers\CMSIS\Device\ST\STM32F7xx\Source\Templates\system_stm32f7xx.c;Core\Src\system_stm32f7xx.c;;;
-HeaderPath=Drivers\STM32F7xx_HAL_Driver\Inc;Drivers\STM32F7xx_HAL_Driver\Inc\Legacy;Middlewares\Third_Party\FreeRTOS\Source\include;Middlewares\Third_Party\FreeRTOS\Source\CMSIS_RTOS_V2;Middlewares\Third_Party\FreeRTOS\Source\portable\GCC\ARM_CM7\r0p1;Drivers\CMSIS\Device\ST\STM32F7xx\Include;Drivers\CMSIS\Include;Core\Inc;
+HeaderPath=Drivers\STM32F7xx_HAL_Driver\Inc;Drivers\STM32F7xx_HAL_Driver\Inc\Legacy;Middlewares\Third_Party\FreeRTOS\Source\include;Middlewares\Third_Party\FreeRTOS\Source\CMSIS_RTOS_V2;Middlewares\Third_Party\FreeRTOS\Source\portable\GCC\ARM_CM7\r0p1;Drivers\CMSIS\Device\ST\STM32F7xx\Include;Drivers\CMSIS\Include;Middlewares\Third_Party\SEGGER_SEGGER\SEGGER;Middlewares\Third_Party\SEGGER_SEGGER\Config;Middlewares\Third_Party\SEGGER_SEGGER\SYSVIEW;Middlewares\Third_Party\SEGGER_SEGGER\Sample\FreeRTOSV11;Middlewares\Third_Party\SEGGER_SEGGER\RTT;Core\Inc;
 CDefines=USE_HAL_DRIVER;STM32F767xx;USE_HAL_DRIVER;USE_HAL_DRIVER;
 
 [PreviousGenFiles]
 AdvancedFolderStructure=true
-HeaderFileListSize=4
+HeaderFileListSize=5
 HeaderFiles#0=..\Core\Inc\FreeRTOSConfig.h
 HeaderFiles#1=..\Core\Inc\stm32f7xx_it.h
-HeaderFiles#2=..\Core\Inc\stm32f7xx_hal_conf.h
-HeaderFiles#3=..\Core\Inc\main.h
+HeaderFiles#2=..\Core\Inc\RTE_Components.h
+HeaderFiles#3=..\Core\Inc\stm32f7xx_hal_conf.h
+HeaderFiles#4=..\Core\Inc\main.h
 HeaderFolderListSize=1
 HeaderPath#0=..\Core\Inc
 HeaderFiles=;
@@ -25,4 +26,20 @@ SourceFiles#4=..\Core\Src\main.c
 SourceFolderListSize=1
 SourcePath#0=..\Core\Src
 SourceFiles=;
+
+[ThirdPartyIp]
+ThirdPartyIpNumber=2
+ThirdPartyIpName#0=SEGGER.SystemView.4.12.0
+ThirdPartyIpName#1=SEGGER.RTT.8.58.0
+
+[ThirdPartyIp#SEGGER.SystemView.4.12.0]
+sourceC=Middlewares\Third_Party\SEGGER_SEGGER\SYSVIEW\SEGGER_SYSVIEW.c;Middlewares\Third_Party\SEGGER_SEGGER\Sample\FreeRTOSV11\Config\Cortex-M\SEGGER_SYSVIEW_Config_FreeRTOS.c;Middlewares\Third_Party\SEGGER_SEGGER\Sample\FreeRTOSV11\SEGGER_SYSVIEW_FreeRTOS.c;
+doc=Middlewares\Third_Party\SEGGER_SEGGER\https:\kb.segger.com\SystemView;
+header=Middlewares\Third_Party\SEGGER_SEGGER\SEGGER\SEGGER.h;Middlewares\Third_Party\SEGGER_SEGGER\SEGGER\Global.h;Middlewares\Third_Party\SEGGER_SEGGER\Config\SEGGER_SYSVIEW_Conf.h;Middlewares\Third_Party\SEGGER_SEGGER\SYSVIEW\SEGGER_SYSVIEW.h;Middlewares\Third_Party\SEGGER_SEGGER\Sample\FreeRTOSV11\SEGGER_SYSVIEW_FreeRTOS.h;
+
+[ThirdPartyIp#SEGGER.RTT.8.58.0]
+sourceAsm=Middlewares\Third_Party\SEGGER_SEGGER\RTT\SEGGER_RTT_ASM_ARMv7M.S;
+sourceC=Middlewares\Third_Party\SEGGER_SEGGER\RTT\SEGGER_RTT.c;Middlewares\Third_Party\SEGGER_SEGGER\RTT\SEGGER_RTT_printf.c;
+doc=Middlewares\Third_Party\SEGGER_SEGGER\https:\kb.segger.com\RTT;
+header=Middlewares\Third_Party\SEGGER_SEGGER\Config\SEGGER_RTT_Conf.h;Middlewares\Third_Party\SEGGER_SEGGER\RTT\SEGGER_RTT.h;Middlewares\Third_Party\SEGGER_SEGGER\RTT\SEGGER_RTT_ConfDefaults.h;
 

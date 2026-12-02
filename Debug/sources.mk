@@ -29,4 +29,8 @@ Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 \
 Middlewares/Third_Party/FreeRTOS/Source \
 Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM7/r0p1 \
 Middlewares/Third_Party/FreeRTOS/Source/portable/MemMang \
+Middlewares/Third_Party/SEGGER_SEGGER/RTT \
+Middlewares/Third_Party/SEGGER_SEGGER/SYSVIEW \
+Middlewares/Third_Party/SEGGER_SEGGER/Sample/FreeRTOSV11/Config/Cortex-M \
+Middlewares/Third_Party/SEGGER_SEGGER/Sample/FreeRTOSV11 \
 

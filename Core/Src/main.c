@@ -28,6 +28,7 @@
 #include "semphr.h"
 #include "spectrometerConfig.h"
 #include "sample.h"
+#include "SEGGER_SYSVIEW.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -186,7 +187,7 @@ int main(void)
   /* USER CODE END 1 */
 
   /* MPU Configuration--------------------------------------------------------*/
-   MPU_Config();
+  MPU_Config();
 
   /* MCU Configuration--------------------------------------------------------*/
 
@@ -218,6 +219,8 @@ int main(void)
   motorInit(); // Setup the motor
   ledConfigure(1,0,0); //
 
+  SEGGER_SYSVIEW_Conf();
+  SEGGER_SYSVIEW_Start();
   // Establish RTOS System
 
   //Static Queues
@@ -243,7 +246,6 @@ int main(void)
   			tskIDLE_PRIORITY + MOTOR_CONTROL_PRIO, motorControlBuffer,  &motorControlTaskTCB);
   xTaskCreateStatic(motorReturn, "Motor Return", MOTOR_RETURN_SIZE, NULL,
   		tskIDLE_PRIORITY + MOTOR_RETURN_PRIO, motorReturnBuffer,  &motorReturnTaskTCB);
-
 
   HAL_TIM_Base_Start_IT(&htim3);
   /* USER CODE END 2 */
@@ -828,12 +830,14 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) /* runs inside the ISR */
  if (GPIO_Pin == B1_Pin) {
  BaseType_t woken = pdFALSE;
  // User button ISR
+ SEGGER_SYSVIEW_RecordEnterISR();
  	 if (state == WAIT) {
  		ledConfigure(0,0,1);
  		 state = MEASURE;
  	 }
  	 // Put extra things here for unit testing
  	 //
+ 	SEGGER_SYSVIEW_RecordExitISR();
  portYIELD_FROM_ISR(woken);
  }
 }
@@ -910,6 +914,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 	  if (htim->Instance == TIM3)
 	  {
 		  BaseType_t woken = pdFALSE;
+		  SEGGER_SYSVIEW_RecordEnterISR();
 		  // Collect data from ADC1_3, and send into queue
 		  // Data should not be taken during WAIT state
 		  if ((state != WAIT) && (state != PRT)) {
@@ -925,6 +930,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 			   }
 			  HAL_ADC_Stop(&hadc1);
 		  }
+		  SEGGER_SYSVIEW_RecordExitISR();
 		  portYIELD_FROM_ISR(woken);
 	  }
 

@@ -1,14 +1,14 @@
 ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:578:15:xTaskCreateStatic	64	static,ignoring_inline_asm
 ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:730:13:xTaskCreate	56	static
 ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:821:13:prvInitialiseNewTask	40	static,ignoring_inline_asm
-../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1072:13:prvAddNewTaskToReadyList	16	static,ignoring_inline_asm
+../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1072:13:prvAddNewTaskToReadyList	32	static,ignoring_inline_asm
 ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1157:7:vTaskDelete	24	static,ignoring_inline_asm
 ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1249:7:vTaskDelayUntil	48	static,ignoring_inline_asm
 ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1333:7:vTaskDelay	24	static,ignoring_inline_asm
 ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1378:13:eTaskGetState	40	static,ignoring_inline_asm
 ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1470:14:uxTaskPriorityGet	24	static
 ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1492:14:uxTaskPriorityGetFromISR	40	static,ignoring_inline_asm
-../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1532:7:vTaskPrioritySet	40	static,ignoring_inline_asm
+../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1532:7:vTaskPrioritySet	48	static,ignoring_inline_asm
 ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1696:7:vTaskSuspend	24	static,ignoring_inline_asm
 ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1797:20:prvTaskIsTaskSuspended	32	static,ignoring_inline_asm
 ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c:1843:7:vTaskResume	24	static,ignoring_inline_asm

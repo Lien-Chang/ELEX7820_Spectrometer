@@ -24,3 +24,5 @@ This project setups the RTOS system as:
 	User Button -> PC13 -> Start Measurement Interrupt
 	Reset Button -> Start Calibration (Resets the whole system)
 	State LED -> PB0, PB7, PB14
+	
+Photos and test data will be added later.
